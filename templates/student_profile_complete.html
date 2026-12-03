@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Complete Student Profile | V4Career{% endblock %}
+{% block content %}
+<section class="profile-setup">
+  <div class="profile-intro">
+    <span class="eyebrow">ONE-TIME PROFILE SETUP</span>
+    <h1>Complete your student profile</h1>
+    <p>Complete these four required items to continue to your V4Career welcome videos and introduction materials.</p>
+    <div class="profile-progress"><span></span></div>
+    <small>All fields marked with <b>*</b> are required</small>
+  </div>
+
+  <form class="profile-form" method="post" enctype="multipart/form-data">
+    <div class="profile-section-heading">
+      <span class="profile-step">01</span>
+      <div><h2>Student details</h2><p>Select your details below. All four items are required.</p></div>
+    </div>
+    <div class="profile-fields">
+      <label class="profile-field">
+        <span>Enquiry source <b>*</b></span>
+        <select name="enquiry_source" required>
+          <option value="">Select source</option>
+          {% for x in ['WhatsApp','Website','Call','Walk-in','Email','Other'] %}<option value="{{ x }}">{{ x }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="profile-field">
+        <span>Qualification <b>*</b></span>
+        <select name="qualification" required>
+          <option value="">Select qualification</option>
+          {% for x in ['Undergraduate','Graduate','Post Graduate','Diploma','Other'] %}<option value="{{ x }}">{{ x }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="profile-field">
+        <span>Experience <b>*</b></span>
+        <select name="experience" required>
+          <option value="">Select experience</option>
+          {% for x in ['Fresher','1-3 Years','3-5 Years','5+ Years'] %}<option value="{{ x }}">{{ x }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+
+    <div class="profile-section-heading cv-heading">
+      <span class="profile-step">02</span>
+      <div><h2>Upload your CV</h2><p>Your CV is required to activate your course access.</p></div>
+    </div>
+    <label class="cv-upload" for="cv-file">
+      <span class="cv-upload-icon">↑</span>
+      <strong>Choose your CV file</strong>
+      <span class="cv-upload-help">PDF, DOC or DOCX · Maximum file size 8 MB</span>
+      <span class="cv-file-name" id="cv-file-name">No file selected</span>
+      <input id="cv-file" type="file" name="cv" accept=".pdf,.doc,.docx" required>
+    </label>
+
+    <div class="profile-submit-row">
+      <p><span>🔒</span> Your information is securely stored and only used for course access.</p>
+      <button class="btn btn-primary" type="submit">Submit profile <span aria-hidden="true">→</span></button>
+    </div>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const input = document.getElementById('cv-file');
+  const label = document.getElementById('cv-file-name');
+  if (input && label) input.addEventListener('change', () => {
+    label.textContent = input.files && input.files.length ? input.files[0].name : 'No file selected';
+  });
+})();
+</script>
+{% endblock %}

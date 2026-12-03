@@ -1,0 +1,18 @@
+<article class="course-card">
+  <a class="course-thumb" href="{{ url_for('course_detail', course_id=course.id) }}">
+    <img src="{{ url_for('static', filename=course.thumbnail) if course.thumbnail and course.thumbnail.startswith('uploads/') else (course.thumbnail or 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80') }}" alt="{{ course.title }}" loading="lazy">
+    {% if course.price == 0 %}<span class="pill free">Free</span>{% endif %}
+  </a>
+  <div class="course-card-body">
+    <div class="course-category">{{ course.category }}</div>
+    <a class="course-title" href="{{ url_for('course_detail', course_id=course.id) }}">{{ course.title }}</a>
+    <p class="course-subtitle">{{ course.subtitle }}</p>
+    <div class="instructor-name">{{ course.instructor.name }}</div>
+    <div class="course-rating"><b>{{ course.rating }} ★</b><span>({{ course.reviews|length }} ratings)</span></div>
+    <div class="course-meta"><span>{{ course.level }}</span><span>{{ course.lessons_count }} lessons</span><span>{{ (course.duration_minutes // 60) }}h {{ course.duration_minutes % 60 }}m</span></div>
+    <div class="course-price">{% if course.current_price == 0 %}<strong>Free</strong>{% else %}<strong>₹{{ '%.0f'|format(course.current_price) }}</strong>{% if course.discount_price %}<del>₹{{ '%.0f'|format(course.price) }}</del>{% endif %}{% endif %}</div>
+    {% if current_user and not current_user.enrollments|selectattr('course_id', 'equalto', course.id)|list %}
+    <form method="post" action="{{ url_for('cart_add', course_id=course.id) }}" class="card-cart-form js-cart-add-form" data-course-title="{{ course.title|e }}"><button class="btn btn-dark full js-cart-add-button" type="submit">＋ Add to Cart</button></form>
+    {% else %}<a class="btn btn-outline full card-cart-form" href="{{ url_for('my_learning') }}">Go to My Learning</a>{% endif %}
+  </div>
+</article>

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Checkout | V4Career{% endblock %}
+{% block content %}
+<section class="checkout-page"><div class="section-heading"><div><span class="eyebrow">SECURE CHECKOUT</span><h2>Complete your purchase</h2><p>Review each selected service and duration before payment.</p></div></div>
+<div class="checkout-layout"><div class="checkout-courses"><h3>Selected services</h3>{% for row in cart_rows %}<div class="checkout-course"><span>{{ row.course.title }} <small class="checkout-duration">({{ row.months }} {% if row.months == 1 %}month{% else %}months{% endif %})</small></span><b>₹{{ '%.2f'|format(row.price) }}</b></div>{% endfor %}<div class="summary-total"><span>Total payable</span><strong>₹{{ '%.2f'|format(total) }}</strong></div></div>
+<div class="cart-summary checkout-payment"><h3>Payment details</h3><p>Signed in as <b>{{ student.name }}</b><br>{{ student.email }}</p>
+{% if order %}<p class="payment-secure">Your payment order is ready. Complete payment in the Razorpay window.</p><button id="payNow" class="btn btn-dark full" type="button">Pay ₹{{ '%.2f'|format(total) }} securely</button>
+{% else %}<form method="post" action="{{ url_for('checkout') }}"><button class="btn btn-dark full" type="submit">Continue to secure payment →</button></form>{% endif %}
+<a class="text-link back-cart" href="{{ url_for('cart') }}">← Back to cart</a><small>Payment processing is handled securely by Razorpay. V4Career does not store card details.</small></div></div></section>
+{% if order %}<script src="https://checkout.razorpay.com/v1/checkout.js"></script><script>
+(() => { const btn=document.getElementById('payNow'); if(!btn) return; btn.addEventListener('click', () => {
+ const options={key:{{ razorpay_key_id|tojson }},amount:{{ order.amount_paise }},currency:{{ order.currency|tojson }},name:'V4Career',description:'{{ cart_rows|length }} service(s)',order_id:{{ order.razorpay_order_id|tojson }},prefill:{name:{{ student.name|tojson }},email:{{ student.email|tojson }}},theme:{color:'#f4773b'},handler:async function(response){
+ btn.disabled=true;btn.textContent='Verifying payment…';try{const res=await fetch('{{ url_for("payment_verify") }}',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(response)});const data=await res.json();if(data.ok){window.location.href=data.redirect;}else{alert(data.message||'Payment verification failed. Please contact support.');btn.disabled=false;btn.textContent='Retry verification';}}catch(e){alert('Could not verify payment. Please contact support with your payment ID: '+response.razorpay_payment_id);btn.disabled=false;btn.textContent='Retry verification';}
+ }}; const rzp=new Razorpay(options);rzp.on('payment.failed',function(){alert('Payment was not completed. You can try again from your cart.');});rzp.open();
+ }); })();
+</script>{% endif %}
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Explore Courses | V4Career{% endblock %}
+{% block content %}
+
+{% if current_user and current_user.role == 'admin' %}
+<div class="quick-course-launch">
+  <div><strong>Create a service</strong><small>Create a course card for the student course overview.</small></div>
+  <button type="button" class="btn btn-primary quick-course-open" id="openQuickCourse">+ Add course</button>
+</div>
+<div class="quick-course-modal" id="quickCourseModal" aria-hidden="true">
+  <div class="quick-course-backdrop" data-close-quick></div>
+  <section class="quick-course-dialog" role="dialog" aria-modal="true" aria-labelledby="quickCourseTitle">
+    <button type="button" class="quick-course-close" aria-label="Close" data-close-quick>&times;</button>
+    <h2 id="quickCourseTitle">Create a course</h2>
+    <p class="quick-course-help">Enter the details that students will see on the course card.</p>
+    <form method="post" action="{{ url_for('quick_create_course') }}" enctype="multipart/form-data" class="quick-course-form">
+      <label>Service title<input name="title" required maxlength="220" placeholder="e.g. Complete Web Development Bootcamp"></label>
+      <label>Short description<input name="subtitle" required maxlength="300" placeholder="Briefly describe this service"></label>
+      <div class="quick-course-fields">
+        <label>Category<select name="category" required><option value="">Choose category</option>{% for cat in course_categories %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}</select></label>
+        <label>Level<select name="level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
+        <label>1 Month price (₹)<input type="number" name="duration_price_1" min="0" step="0.01" placeholder="Required"></label>
+        <label>2 Months price (₹)<input type="number" name="duration_price_2" min="0" step="0.01" placeholder="Enter price"></label>
+        <label>3 Months price (₹)<input type="number" name="duration_price_3" min="0" step="0.01" placeholder="Enter price"></label>
+        <label>6 Months price (₹)<input type="number" name="duration_price_6" min="0" step="0.01" placeholder="Enter price"></label>
+      </div>
+      <label>Service cover image<input type="file" name="thumbnail" accept=".jpg,.jpeg,.png,.webp"></label>
+      <label>Service preview video
+        <input type="file" name="promo_video" accept=".mp4,.webm,.mov,.m4v,video/mp4,video/webm,video/quicktime">
+        <small class="quick-course-video-help">Upload one short MP4, WEBM or MOV video to preview this service.</small>
+      </label>
+      <div class="quick-course-actions"><button class="btn btn-dark" type="submit">Create &amp; publish service</button></div>
+    </form>
+  </section>
+</div>
+{% endif %}
+
+<form class="filter-bar" method="get" action="{{ url_for('courses') }}"><input name="q" value="{{ q }}" placeholder="Search courses, skills or instructors..."><select name="category"><option value="">All categories</option>{% for cat in course_categories %}<option value="{{ cat }}" {% if selected_category==cat %}selected{% endif %}>{{ cat }}</option>{% endfor %}</select><select name="level"><option value="">All levels</option>{% for lev in ['Beginner','Intermediate','Advanced'] %}<option {% if selected_level==lev %}selected{% endif %}>{{ lev }}</option>{% endfor %}</select><select name="price"><option value="">Any price</option><option value="free" {% if selected_price=='free' %}selected{% endif %}>Free</option><option value="paid" {% if selected_price=='paid' %}selected{% endif %}>Paid</option></select><select name="sort"><option value="popular" {% if selected_sort=='popular' %}selected{% endif %}>Featured</option><option value="newest" {% if selected_sort=='newest' %}selected{% endif %}>Newest</option><option value="rating" {% if selected_sort=='rating' %}selected{% endif %}>Top rated</option><option value="price-low" {% if selected_sort=='price-low' %}selected{% endif %}>Price: low to high</option></select><button class="btn btn-dark">Apply filters</button></form>
+<div class="catalog-count">Showing <b>{{ courses|length }}</b> courses</div>
+{% if courses %}<div class="course-grid catalog-grid">{% for course in courses %}{% include "_course_card.html" %}{% endfor %}</div>{% else %}<div class="empty-state"><span>⌕</span><h2>No courses found</h2><p>Try another keyword or adjust your filters.</p><a class="btn btn-dark" href="{{ url_for('courses') }}">Clear filters</a></div>{% endif %}
+<script>
+(() => {
+ const modal = document.getElementById('quickCourseModal');
+ const open = document.getElementById('openQuickCourse');
+ if (!modal || !open) return;
+ const close = () => { modal.classList.remove('is-open'); modal.setAttribute('aria-hidden','true'); document.body.classList.remove('modal-lock'); };
+ open.addEventListener('click', () => { modal.classList.add('is-open'); modal.setAttribute('aria-hidden','false'); document.body.classList.add('modal-lock'); });
+ modal.querySelectorAll('[data-close-quick]').forEach(el => el.addEventListener('click', close));
+ document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+})();
+</script>
+{% endblock %}

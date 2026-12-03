@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Welcome to V4Career | Introduction{% endblock %}
+{% block content %}
+<section class="onboarding-welcome">
+  <div class="onboarding-video-grid">
+    {% for key, number, heading, subtitle in [
+      ("intro-1", "01", "Introduction video 1", "Get familiar with V4Career"),
+      ("intro-2", "02", "Introduction video 2", "Learn about V4Career services")
+    ] %}
+    <article class="onboarding-video-card protected-video-card">
+      <div class="video-card-heading"><span>{{ number }}</span><div><h3>{{ heading }}</h3><p>{{ subtitle }}</p></div></div>
+      <video class="limited-video" controls preload="none" playsinline data-video-key="{{ key }}">
+        Your browser does not support video playback.
+      </video>
+      <p class="video-limit-note" aria-live="polite">Maximum 3 plays for this video.</p>
+    </article>
+    {% endfor %}
+  </div>
+  <form method="post" class="onboarding-continue-form">
+    <p>You can now proceed to explore V4Career services.</p>
+    <button class="btn btn-primary" type="submit">Continue to services <span aria-hidden="true">→</span></button>
+  </form>
+</section>
+<script>
+document.querySelectorAll(".limited-video").forEach(video => {
+  let firstPlay = true;
+  let replayAfterEnd = false;
+  let requesting = false;
+  video.addEventListener("ended", () => { replayAfterEnd = true; });
+  video.addEventListener("play", async () => {
+    if (video.dataset.authorized === "1" && !replayAfterEnd) return;
+    if (requesting) return;
+    if (!firstPlay && !replayAfterEnd) return;
+    requesting = true;
+    video.pause();
+    try {
+      const response = await fetch(`/video/play/${encodeURIComponent(video.dataset.videoKey)}`, {
+        method: "POST", headers: {"X-Requested-With":"XMLHttpRequest"}
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        video.dataset.blocked = "1";
+        video.controls = false;
+        video.insertAdjacentHTML("afterend", `<p class="video-limit-error">${result.message || "Video unavailable."}</p>`);
+        return;
+      }
+      video.dataset.authorized = "1";
+      if (firstPlay || replayAfterEnd) {
+        video.src = result.stream_url;
+        video.load();
+        firstPlay = false;
+        replayAfterEnd = false;
+        await video.play();
+      }
+    } catch (error) {
+      video.insertAdjacentHTML("afterend", '<p class="video-limit-error">Unable to start video. Please refresh and try again.</p>');
+    } finally {
+      requesting = false;
+    }
+  });
+});
+</script>
+{% endblock %}

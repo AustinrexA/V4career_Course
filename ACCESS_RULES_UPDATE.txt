@@ -1,0 +1,6 @@
+Access control update:
+- The /courses Explore page now requires an authenticated session.
+- Unauthenticated visitors requesting / or /courses are redirected to /login.
+- Successful student registration and login redirect to /courses.
+- Successful admin login redirects to /courses (unless a safe local next URL was requested).
+- Logout clears the session and redirects to /login.

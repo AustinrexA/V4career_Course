@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Log in' if mode=='login' else 'Create account' }} | V4Career{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <section class="auth-aside">
+    <h1>Make your next<br><em>skill your strength.</em></h1>
+    <p>Learn practical skills with structured courses and track your progress as you grow.</p>
+    <div class="auth-benefits" aria-label="Learning benefits">
+      <div><span class="auth-benefit-icon">01</span><span><strong>Learn with purpose</strong><small>Structured, practical courses</small></span></div>
+      <div><span class="auth-benefit-icon">02</span><span><strong>Build real skills</strong><small>Learn at your own pace</small></span></div>
+      <div><span class="auth-benefit-icon">03</span><span><strong>Track your progress</strong><small>Keep moving towards your goals</small></span></div>
+    </div>
+    <span class="auth-aside-orbit auth-orbit-one" aria-hidden="true"></span>
+    <span class="auth-aside-orbit auth-orbit-two" aria-hidden="true"></span>
+  </section>
+  <section class="auth-card">
+    <span class="eyebrow">{{ 'WELCOME BACK' if mode=='login' else 'START LEARNING' }}</span>
+    <h2>{{ 'Log in to your account' if mode=='login' else 'Create your account' }}</h2>
+    <p class="muted">{{ 'Continue exploring V4Career services.' if mode=='login' else 'Explore V4Career services and find the support you need.' }}</p>
+    <form method="post" class="stack-form">
+      {% if mode=='register' %}<label>Full name<input name="name" required autocomplete="name"></label>{% endif %}
+      <label>Email address<input type="email" name="email" required autocomplete="email"></label>
+      <label>Password<input type="password" name="password" required minlength="8" autocomplete="{{ 'current-password' if mode=='login' else 'new-password' }}"></label>
+      {% if mode=='register' %}<label>Confirm password<input type="password" name="confirm_password" required minlength="8" autocomplete="new-password"></label>{% endif %}
+      <button class="btn btn-dark full">{{ 'Log in' if mode=='login' else 'Create account' }} →</button>
+    </form>
+    {% if mode == 'login' %}
+      <p class="auth-switch">New to V4Career? <a href="{{ url_for('register') }}">Create an account</a></p>
+    {% else %}
+      <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

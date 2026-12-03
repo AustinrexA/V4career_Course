@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}User Activity | V4Career{% endblock %}
+{% block content %}
+<section class="activity-admin-page">
+  <div class="catalog-heading">
+    <span class="eyebrow">ADMINISTRATION</span>
+    <h1>User Activity</h1>
+    <p>Monitor student engagement, service interest, video previews and verified purchases.</p>
+  </div>
+
+  <div class="activity-stat-grid">
+    <article class="activity-stat"><span>Total activities</span><strong>{{ total_events }}</strong></article>
+    <article class="activity-stat"><span>Active students today</span><strong>{{ active_today }}</strong></article>
+    <article class="activity-stat"><span>Video plays</span><strong>{{ video_plays }}</strong></article>
+    <article class="activity-stat"><span>Verified payments</span><strong>{{ successful_payments }}</strong></article>
+  </div>
+
+  <form class="activity-filters" method="get">
+    <label>Student
+      <input name="student" value="{{ student_filter }}" placeholder="Search name or email">
+    </label>
+    <label>Activity type
+      <select name="event">
+        <option value="">All activities</option>
+        {% for value,label in [
+          ("login","Login"),("video_play","Video preview played"),("service_view","Service viewed"),
+          ("cart_add","Added to cart"),("duration_selected","Duration selected"),
+          ("checkout_started","Checkout started"),("payment_initiated","Payment initiated"),
+          ("payment_verified","Payment verified"),("enrolment","Enrolled")
+        ] %}
+        <option value="{{ value }}" {% if event_filter == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="btn btn-primary" type="submit">Filter</button>
+    <a class="activity-clear" href="{{ url_for('user_activity') }}">Clear</a>
+  </form>
+
+  <div class="activity-table-wrap">
+    <h2>Recent activity</h2>
+    <table class="activity-table">
+      <thead><tr><th>Student</th><th>Activity</th><th>Details</th><th>Date &amp; time (IST)</th></tr></thead>
+      <tbody>
+      {% for event in events %}
+        <tr>
+          <td><strong>{{ event.user.name }}</strong><small>{{ event.user.email }}</small></td>
+          <td><span class="activity-type">{{ event.event_type.replace('_',' ')|title }}</span></td>
+          <td>{{ event.description }}{% if event.details and event.details != '{}' %}<small>{{ event.details }}</small>{% endif %}</td>
+          <td>{{ (event.created_at + timedelta(hours=5, minutes=30)).strftime('%d %b %Y, %I:%M %p') }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="activity-empty">No activity found for these filters.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="activity-table-wrap video-limit-admin">
+    <h2>Video viewing usage</h2>
+    <p class="muted">Each student can play each individual introduction or service preview video up to three times. This limit cannot be reset by an administrator.</p>
+    <table class="activity-table">
+      <thead><tr><th>Student</th><th>Video</th><th>Plays used</th><th>Last played</th></tr></thead>
+      <tbody>
+      {% for row in video_limits %}
+        <tr>
+          <td><strong>{{ row.user.name }}</strong><small>{{ row.user.email }}</small></td>
+          <td>{{ row.video_title }}</td>
+          <td><strong>{{ row.play_count }} / 3</strong>{% if row.play_count >= 3 %}<span class="limit-reached-label">Limit reached</span>{% endif %}</td>
+          <td>{{ (row.last_played_at + timedelta(hours=5, minutes=30)).strftime('%d %b %Y, %I:%M %p') if row.last_played_at else '—' }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="activity-empty">No video plays recorded yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

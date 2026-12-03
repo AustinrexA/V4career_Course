@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}V4Career{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">{% if current_user and request.endpoint == 'courses' %}<link rel="stylesheet" href="{{ url_for('static', filename='v4career-chatbot/v4career-chatbot.css') }}">{% endif %}</head><body>
+{% if request.endpoint not in ['login', 'register', 'complete_student_profile', 'profile_incomplete', 'student_onboarding_intro'] %}
+<header class="site-header">
+  <a class="brand v4career-brand" href="{{ url_for('courses') }}" aria-label="V4Career">
+    <img src="{{ url_for('static', filename='images/v4career_logo.webp') }}" alt="V4Career – Go-to-Person">
+  </a>
+  <form class="header-search" action="{{ url_for('courses') }}" method="get">
+    <select name="category" aria-label="Course category"><option value="">All categories</option>{% for cat in course_categories %}<option value="{{ cat }}" {% if request.args.get('category')==cat %}selected{% endif %}>{{ cat }}</option>{% endfor %}</select>
+    <input name="q" value="{{ request.args.get('q','') }}" placeholder="Search courses, skills and instructors..." aria-label="Search courses">
+    <button type="submit" aria-label="Search">⌕</button>
+  </form>
+  <nav class="header-actions">
+    {% if current_user %}
+      {% if current_user.role == "admin" %}<a href="{{ url_for('user_activity') }}">User Activity</a>{% endif %}
+      <a class="cart-nav" href="{{ url_for('cart') }}" aria-label="Shopping cart">🛒 <span>Cart</span><b id="cart-count" aria-live="polite">{{ cart_count }}</b></a>
+      <span class="header-user">Hi, {{ 'Admin' if current_user.role == 'admin' else current_user.name.split(' ')[0] }}</span>
+      <form action="{{ url_for('logout') }}" method="post"><button class="link-button">Logout</button></form>
+    {% else %}
+      <a href="{{ url_for('login') }}">Log in</a>
+    {% endif %}
+  </nav>
+</header>
+{% endif %}
+<div id="cart-toast" class="cart-toast" role="status" aria-live="polite"></div>
+<main class="page-shell">
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+{% block content %}{% endblock %}</main>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>{% block scripts %}{% endblock %}{% if current_user and request.endpoint == 'courses' %}<script>
+window.V4CAREER_CONFIG = {
+  webhookUrl: "",
+  defaultCountryCode: "91",
+  autoOpen: false,
+  foeAlwaysVisible: false
+};
+</script>
+<script src="{{ url_for('static', filename='v4career-chatbot/v4career-chatbot.js') }}"></script>{% endif %}</body></html>
